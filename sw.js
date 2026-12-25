@@ -5,78 +5,95 @@ const CACHE_NAME = 'market-anons-v1';
 const urlsToCache = [
   '/Plaka-Anons/',
   '/Plaka-Anons/index.html',
-  '/Plaka-Anons/manifest.webmanifest'
+  '/Plaka-Anons/manifest.webmanifest',
+  '/Plaka-Anons/icon-192.png',
+  '/Plaka-Anons/icon-512.png',
+  '/Plaka-Anons/icon-maskable.png',
+  '/Plaka-Anons/apple-touch-icon.png'
 ];
 
 // Install event - cache resources
 self.addEventListener('install', (event) => {
-  console.log('Service Worker: Installing...');
+  console.log('[Service Worker] Installing...');
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
-        console.log('Service Worker: Caching files');
+        console.log('[Service Worker] Caching app shell');
         return cache.addAll(urlsToCache);
       })
-      .then(() => self.skipWaiting())
+      .then(() => {
+        console.log('[Service Worker] Skip waiting');
+        return self.skipWaiting();
+      })
+      .catch((error) => {
+        console.error('[Service Worker] Cache failed:', error);
+      })
   );
 });
 
 // Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
-  console.log('Service Worker: Activating...');
+  console.log('[Service Worker] Activating...');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
           if (cacheName !== CACHE_NAME) {
-            console.log('Service Worker: Clearing old cache:', cacheName);
+            console.log('[Service Worker] Deleting old cache:', cacheName);
             return caches.delete(cacheName);
           }
         })
       );
-    }).then(() => self.clients.claim())
+    }).then(() => {
+      console.log('[Service Worker] Claiming clients');
+      return self.clients.claim();
+    })
   );
 });
 
-// Fetch event - serve from cache, fallback to network
+// Fetch event - Cache First strategy
 self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request)
-      .then((response) => {
-        // Cache hit - return response
-        if (response) {
-          return response;
+      .then((cachedResponse) => {
+        // Return cached version if available
+        if (cachedResponse) {
+          console.log('[Service Worker] Serving from cache:', event.request.url);
+          return cachedResponse;
         }
 
-        // Clone the request
-        const fetchRequest = event.request.clone();
-
-        return fetch(fetchRequest).then((response) => {
+        // Not in cache - fetch from network
+        console.log('[Service Worker] Fetching from network:', event.request.url);
+        return fetch(event.request).then((networkResponse) => {
           // Check if valid response
-          if (!response || response.status !== 200 || response.type !== 'basic') {
-            return response;
+          if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
+            return networkResponse;
           }
 
-          // Clone the response
-          const responseToCache = response.clone();
+          // Clone and cache the response
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
 
-          caches.open(CACHE_NAME)
-            .then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-
-          return response;
+          return networkResponse;
+        }).catch((error) => {
+          console.error('[Service Worker] Fetch failed:', error);
+          // Could return a custom offline page here
+          throw error;
         });
       })
   );
 });
 
-// Push notification event (optional - for future use)
+// Push notification event
 self.addEventListener('push', (event) => {
+  console.log('[Service Worker] Push notification received');
+  
   const options = {
     body: event.data ? event.data.text() : 'Yeni bildirim',
-    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" fill="%232196F3" rx="48"/><text x="96" y="140" font-size="120" text-anchor="middle" fill="white">🔊</text></svg>',
-    badge: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><text y="72" font-size="72">🔊</text></svg>',
+    icon: '/Plaka-Anons/icon-192.png',
+    badge: '/Plaka-Anons/icon-192.png',
     vibrate: [200, 100, 200],
     tag: 'market-anons',
     requireInteraction: false
@@ -89,25 +106,44 @@ self.addEventListener('push', (event) => {
 
 // Notification click event
 self.addEventListener('notificationclick', (event) => {
+  console.log('[Service Worker] Notification clicked');
   event.notification.close();
 
   event.waitUntil(
-    clients.openWindow('/Plaka-Anons/')
+    clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clientList) => {
+        // Check if app is already open
+        for (let client of clientList) {
+          if (client.url.includes('/Plaka-Anons/') && 'focus' in client) {
+            return client.focus();
+          }
+        }
+        // Open new window if not found
+        if (clients.openWindow) {
+          return clients.openWindow('/Plaka-Anons/');
+        }
+      })
   );
 });
 
-// Background sync event (optional - for future use)
+// Background sync event
 self.addEventListener('sync', (event) => {
+  console.log('[Service Worker] Background sync:', event.tag);
+  
   if (event.tag === 'sync-anons') {
     event.waitUntil(
       // Perform background sync operations
-      Promise.resolve()
+      Promise.resolve().then(() => {
+        console.log('[Service Worker] Background sync completed');
+      })
     );
   }
 });
 
 // Message event - communication with main thread
 self.addEventListener('message', (event) => {
+  console.log('[Service Worker] Message received:', event.data);
+  
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
@@ -116,9 +152,18 @@ self.addEventListener('message', (event) => {
     event.waitUntil(
       caches.keys().then((cacheNames) => {
         return Promise.all(
-          cacheNames.map((cacheName) => caches.delete(cacheName))
+          cacheNames.map((cacheName) => {
+            console.log('[Service Worker] Clearing cache:', cacheName);
+            return caches.delete(cacheName);
+          })
         );
+      }).then(() => {
+        console.log('[Service Worker] All caches cleared');
       })
     );
+  }
+  
+  if (event.data && event.data.type === 'GET_VERSION') {
+    event.ports[0].postMessage({ version: CACHE_NAME });
   }
 });
