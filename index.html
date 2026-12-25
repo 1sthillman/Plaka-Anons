@@ -1194,7 +1194,7 @@ draw();
 <script>
 /* Telefona yükleme */
 (()=>{
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('/Plaka-Anons/sw.js',{scope:'/Plaka-Anons/'}).then(reg=>console.log('[PWA] SW OK:',reg.scope)).catch(err=>console.log('[PWA] SW fail:',err))}
 const n=new URLSearchParams(location.search).get('hazir');
 if(n!==null){const p=document.querySelectorAll('#presets .preset')[+n];if(p){p.click();const i=document.getElementById('plate');i.focus();i.select()}}
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
