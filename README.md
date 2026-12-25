@@ -2,7 +2,7 @@
 
 Türk marketleri için profesyonel araç plakası anons sistemi. Gerçek Türkçe ses kayıtlarıyla, modern arayüzle müşterilerinize anında ulaşın.
 
-[![Demo](https://img.shields.io/badge/Demo-Live-success)](https://GITHUB_USERNAME.github.io/market-anons)
+[![Demo](https://img.shields.io/badge/Demo-Live-success)](https://1sthillman.github.io/Plaka-Anons)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
@@ -40,8 +40,8 @@ Türk marketleri için profesyonel araç plakası anons sistemi. Gerçek Türkç
 
 1. **Dosyayı İndirin**
    ```bash
-   git clone https://github.com/GITHUB_USERNAME/market-anons.git
-   cd market-anons
+   git clone https://github.com/1sthillman/Plaka-Anons.git
+   cd Plaka-Anons
    ```
 
 2. **Tarayıcıda Açın**
@@ -62,7 +62,7 @@ Türk marketleri için profesyonel araç plakası anons sistemi. Gerçek Türkç
 
 ### Canlı Demo
 
-🔗 [https://GITHUB_USERNAME.github.io/market-anons](https://GITHUB_USERNAME.github.io/market-anons)
+🔗 [https://1sthillman.github.io/Plaka-Anons](https://1sthillman.github.io/Plaka-Anons)
 
 ---
 
@@ -274,9 +274,9 @@ in the Software without restriction...
 
 ## 📞 İletişim
 
-- **GitHub**: [@GITHUB_USERNAME](https://github.com/GITHUB_USERNAME)
-- **Issues**: [Sorun Bildir](https://github.com/GITHUB_USERNAME/market-anons/issues)
-- **Discussions**: [Tartışmalar](https://github.com/GITHUB_USERNAME/market-anons/discussions)
+- **GitHub**: [@1sthillman](https://github.com/1sthillman)
+- **Issues**: [Sorun Bildir](https://github.com/1sthillman/Plaka-Anons/issues)
+- **Discussions**: [Tartışmalar](https://github.com/1sthillman/Plaka-Anons/discussions)
 
 ---
 
