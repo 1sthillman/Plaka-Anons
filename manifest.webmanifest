@@ -5,11 +5,26 @@
  "start_url": "/Plaka-Anons/",
  "scope": "/Plaka-Anons/",
  "display": "standalone",
+ "display_override": ["standalone", "minimal-ui"],
  "orientation": "portrait",
  "lang": "tr",
  "background_color": "#11131C",
  "theme_color": "#11131C",
  "description": "Araç plakası anons sistemi - Market ve mağazalar için profesyonel çözüm",
+ "categories": ["business", "utilities", "productivity"],
+ "iarc_rating_id": "e84b072d-71b3-4d3e-86ae-31a8ce4e53b7",
+ "prefer_related_applications": false,
+ "edge_side_panel": {
+  "preferred_width": 480
+ },
+ "screenshots": [
+  {
+   "src": "/Plaka-Anons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "form_factor": "narrow"
+  }
+ ],
  "icons": [
   {
    "src": "/Plaka-Anons/icon-192.png",
