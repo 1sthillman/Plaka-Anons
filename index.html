@@ -27,9 +27,12 @@
 <meta property="twitter:description" content="Türk marketleri için profesyonel plaka anons sistemi">
 <meta property="twitter:image" content="https://1sthillman.github.io/Plaka-Anons/og-image.png">
 
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
 <!-- Favicon -->
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🔊</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🔊</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%232196F3' rx='48'/><text x='96' y='140' font-size='120' text-anchor='middle' fill='white'>🔊</text></svg>">
 
 <!-- Theme -->
 <meta name="theme-color" content="#2196F3">
@@ -1169,5 +1172,122 @@ addEventListener('appinstalled',()=>{b.hidden=true;tip.hidden=true});
 b.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;b.hidden=true}else tip.hidden=!tip.hidden};
 })();
 </script>
+<!-- PWA Install Prompt & Service Worker -->
+<div id="pwa-install-prompt" style="display:none;position:fixed;bottom:20px;left:20px;right:20px;background:var(--bg-primary);border:2px solid var(--primary-color);border-radius:12px;padding:16px;box-shadow:var(--shadow-lg);z-index:10000;animation:slideUp 0.3s ease-out">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+    <div style="font-size:40px">🔊</div>
+    <div style="flex:1">
+      <div style="font-weight:600;font-size:16px;margin-bottom:4px">Market Anons Paneli</div>
+      <div style="font-size:13px;color:var(--text-secondary)">Telefonunuza yükleyin, offline kullanın</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button id="pwa-install-btn" style="flex:1;padding:12px;background:var(--primary-color);color:white;border:none;border-radius:8px;font-weight:500;cursor:pointer">
+      Yükle
+    </button>
+    <button id="pwa-dismiss-btn" style="padding:12px 16px;background:transparent;border:1px solid var(--text-secondary);color:var(--text-secondary);border-radius:8px;cursor:pointer">
+      Şimdi Değil
+    </button>
+  </div>
+</div>
+
+<script>
+// PWA Install Prompt
+let deferredPrompt;
+const installPrompt = document.getElementById('pwa-install-prompt');
+const installBtn = document.getElementById('pwa-install-btn');
+const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+// Capture the install prompt event
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  
+  // Don't show if already dismissed
+  if (!localStorage.getItem('pwa-dismissed')) {
+    setTimeout(() => {
+      installPrompt.style.display = 'block';
+    }, 3000); // Show after 3 seconds
+  }
+});
+
+// Install button click
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  
+  console.log(`PWA install ${outcome}`);
+  
+  deferredPrompt = null;
+  installPrompt.style.display = 'none';
+});
+
+// Dismiss button click
+dismissBtn.addEventListener('click', () => {
+  installPrompt.style.display = 'none';
+  localStorage.setItem('pwa-dismissed', 'true');
+});
+
+// Hide prompt after install
+window.addEventListener('appinstalled', () => {
+  installPrompt.style.display = 'none';
+  console.log('PWA installed successfully');
+});
+
+// Service Worker Registration
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then((registration) => {
+        console.log('Service Worker registered:', registration.scope);
+        
+        // Check for updates
+        registration.addEventListener('updatefound', () => {
+          const newWorker = registration.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              // New service worker available
+              if (confirm('Yeni güncelleme mevcut! Yenilemek ister misiniz?')) {
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+                window.location.reload();
+              }
+            }
+          });
+        });
+      })
+      .catch((error) => {
+        console.log('Service Worker registration failed:', error);
+      });
+  });
+  
+  // Reload when new service worker takes control
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
+}
+
+// Add slide up animation
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes slideUp {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+`;
+document.head.appendChild(style);
+</script>
+
 </body>
 </html>
