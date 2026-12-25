@@ -5,7 +5,7 @@ const CACHE_NAME = 'market-anons-v1';
 const urlsToCache = [
   '/Plaka-Anons/',
   '/Plaka-Anons/index.html',
-  '/Plaka-Anons/manifest.json'
+  '/Plaka-Anons/manifest.webmanifest'
 ];
 
 // Install event - cache resources
